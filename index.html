@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de Investimentos</title>
+<meta name="claude:search" content="Simulador de investimentos só para teste e treino: objetivo e perfil com plano sugerido, ações, fundos imobiliários, S&amp;P 500, ações americanas, dólar, ouro e Bitcoin com cotações atualizadas, renda fixa com imposto de renda, treino de day trade com dinheiro fictício e uma carteira de teste. Visual verde-oliva, sálvia e creme, com gráficos de cenários pessimista, base e otimista. Parecido com uma calculadora de investimentos e um simulador de bolsa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE calmo, de caderno de estudos financeiro; IDEA uma mesa de simulação com fichas de ativos;
+   PICTURE o leque de cenários (pessimista–otimista) grande em cada tela; COLOUR oliva, sálvia, areia e creme do Meu Financeiro;
+   TYPE Source Serif 4 nos títulos + Inter; LAYOUT faixa oliva com abas, conteúdo em duas colunas que empilham no celular */
+:root{--bg:#F3F0E6;--card:#fff;--line:#E5E0D2;--olive:#3E4A30;--olive2:#56663F;--olive3:#6E7F55;--sage:#8FA286;--sagel:#E3E9DB;--sand:#CDBB94;--sandl:#F1EAD8;--ink:#22261E;--ink2:#545A4B;--ink3:#6C7165;--neg:#9A5444;--negl:#F4E4DF;--pos:#4D6A37;--warn:#A57A2C;--warnl:#F6EDD8;--serif:"Source Serif 4",Georgia,serif;--sans:Inter,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em;text-wrap:balance;line-height:1.15}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--pos)}.dn{color:var(--neg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--olive);color:#EEF0E6;padding:20px max(4vw,16px) 0}
+.top .row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(26px,4vw,36px);color:#F6F3E9}
+.top p{margin:4px 0 0;color:#C4CCB6;font-size:14px}
+.mk{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#C4CCB6}
+.mk b{display:block;color:#F6F3E9;font-size:15px;font-weight:600}
+.tabs{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:16px auto 0;scrollbar-width:none}
+.tabs a{flex:none;padding:11px 16px;border-radius:12px 12px 0 0;color:#DCE1D2;text-decoration:none;font-weight:500;font-size:15px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--olive)}
+.tabs a:focus-visible{outline:2px solid var(--sand)}
+</style>
+<header class="top">
+  <div class="row">
+    <div><h1>Simulador de Investimentos</h1><p>Por Brenda Marinello · Só para testar e treinar. Nenhum dinheiro de verdade passa por aqui.</p></div>
+    <div class="mk" id="mk" aria-label="Referências de mercado">
+
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#objetivo">Objetivo e plano</a><a href="#acoes">Ações</a><a href="#fiis">Fundos imobiliários</a><a href="#exterior">S&amp;P 500, EUA e cripto</a><a href="#renda-fixa">Renda fixa</a><a href="#day-trade">Treino de day trade</a><a href="#carteira">Carteira de teste</a>
+  </nav>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 40px}
+.view{display:none}.view.on{display:block}
+.lead{color:var(--ink2);margin:6px 0 20px;max-width:70ch}
+.two{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{font-size:17px;margin-bottom:10px}
+.f{display:block;margin-bottom:12px}
+.f>span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13.5px;color:var(--ink2);margin-bottom:4px}
+.zero{border:1px solid var(--line);background:var(--sandl);color:var(--olive);border-radius:999px;padding:2px 10px;min-height:28px;font-size:12.5px;font-weight:600;cursor:pointer}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#FCFBF7}
+.in:focus-within{border-color:var(--olive3);box-shadow:0 0 0 3px var(--sagel)}
+.in input,.in select{border:0;background:none;padding:10px 12px;min-height:44px;width:100%;font-size:16px;outline:0}
+.in em{font-style:normal;color:var(--ink3);padding:0 12px 0 0;font-size:14px;white-space:nowrap}
+.in i{font-style:normal;color:var(--ink3);padding-left:12px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--olive2)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+details{margin-top:6px}summary{cursor:pointer;color:var(--olive2);font-weight:600;min-height:40px;display:flex;align-items:center}
+.big{font-family:var(--serif);font-size:clamp(30px,5vw,48px);font-weight:600;line-height:1.05;color:var(--olive)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--sandl);border-radius:12px;padding:10px 12px}
+.kpi small{display:block;color:var(--ink2);font-size:13px}.kpi b{font-size:18px}
+.fig{position:relative;min-height:300px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:6px}
+.leg i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.note{font-size:13.5px;color:var(--ink3);margin-top:10px}
+.warn{background:var(--warnl);border-radius:12px;padding:12px 14px;font-size:14.5px;color:#5B4618;margin-top:14px}
+.btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:600;cursor:pointer;background:var(--olive2);color:#fff}
+.btn.sec{background:var(--sagel);color:var(--olive)}.btn.red{background:var(--neg)}.btn.sand{background:var(--sand);color:var(--olive)}
+.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+.foot{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-size:13.5px;color:var(--ink3)}
+</style>
+<style>
+.live{display:none}
+@media(max-width:860px){.live.on{display:flex;position:sticky;top:0;z-index:5;margin:-24px calc(-1*max(4vw,16px)) 16px;padding:10px max(4vw,16px);background:var(--olive);color:#F6F3E9;gap:12px;justify-content:space-between;align-items:center;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.live b{font-size:18px;font-family:var(--serif)}.live small{color:#C4CCB6}.live.flash{animation:fl .6s}}
+@keyframes fl{from{background:var(--olive3)}to{background:var(--olive)}}
+</style>
+<main>
+<div class="live" id="live" aria-live="polite"></div>
+
+<section class="view" id="v-objetivo">
+  <h2 style="font-size:30px">Qual é o seu objetivo?</h2>
+  <p class="lead">Coloque a meta, o perfil e quanto dá para guardar por mês. A simulação mostra onde você chega, a chance de bater a meta e um plano básico em etapas.</p>
+  <div class="two">
+    <div class="card" id="goal-in"></div>
+    <div id="goal-out"></div>
+  </div>
+</section>
+
+<style>
+.alist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:20px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer;min-height:44px}
+.chip b{display:block;font-size:16px}.chip small{display:block;color:var(--ink3);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .num{font-size:15px}
+.chip[aria-pressed=true]{border-color:var(--olive2);box-shadow:0 0 0 2px var(--olive2) inset;background:#FBFCF8}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th{font-weight:600;color:var(--ink2);font-size:13px}
+td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.bar{height:10px;border-radius:5px;background:var(--sagel);overflow:hidden}.bar>i{display:block;height:100%;background:var(--olive3)}
+</style>
+<section class="view" id="v-acoes">
+  <h2 style="font-size:30px">Ações</h2>
+  <p class="lead">Toque numa ação para simular quanto compraria, como a posição varia e quanto pode render em dividendos. Cotações de fechamento de <span class="dd"></span>, que você pode editar.</p>
+  <div class="alist" id="ac-list"></div>
+  <div class="two"><div class="card" id="ac-in"></div><div id="ac-out"></div></div>
+</section>
+
+<section class="view" id="v-fiis">
+  <h2 style="font-size:30px">Fundos imobiliários</h2>
+  <p class="lead">Os FIIs pagam rendimento todo mês. Simule a renda mensal, o "número mágico" e o efeito de reinvestir. Cotas de referência de <span class="dd"></span>.</p>
+  <div class="alist" id="fi-list"></div>
+  <div class="two"><div class="card" id="fi-in"></div><div id="fi-out"></div></div>
+</section>
+
+<section class="view" id="v-exterior">
+  <h2 style="font-size:30px">S&amp;P 500, EUA, dólar, ouro e cripto</h2>
+  <p class="lead">Para conhecer o que existe além da bolsa brasileira: o S&amp;P 500 (as 500 maiores empresas americanas) por meio de um ETF na B3, ações americanas, dólar, ouro e Bitcoin. Valores em dólar são convertidos pelo câmbio do dia. Referência de <span class="dd"></span>.</p>
+  <div class="alist" id="ex-list"></div>
+  <div class="two"><div class="card" id="ex-in"></div><div id="ex-out"></div></div>
+</section>
+
+<section class="view" id="v-renda-fixa">
+  <h2 style="font-size:30px">Renda fixa</h2>
+  <p class="lead">Compare Tesouro, CDB, LCI/LCA e poupança com o mesmo dinheiro e o mesmo prazo, já descontando o imposto de renda.</p>
+  <div class="two"><div class="card" id="rf-in"></div><div id="rf-out"></div></div>
+</section>
+
+<style>
+.dtbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.dtbar .btn{flex:1 1 120px}
+.dtstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.ops{max-height:220px;overflow:auto}
+@media(max-width:860px){#dt-out{order:-1}}
+main a{color:var(--olive2)}
+</style>
+<section class="view" id="v-day-trade">
+  <h2 style="font-size:30px">Treino de day trade</h2>
+  <p class="lead">Um ativo fictício com preços sorteados e R$ 10.000 de mentira. Compre se acha que vai subir, venda se acha que vai cair e zere antes do fim do pregão.</p>
+  <div class="two">
+    <div class="card" id="dt-in"></div>
+    <div id="dt-out"></div>
+  </div>
+</section>
+
+<section class="view" id="v-carteira">
+  <h2 style="font-size:30px">Carteira de teste</h2>
+  <p class="lead">O que você "comprou" nas simulações de ações e FIIs fica aqui, para ver o total e a renda estimada. É uma carteira imaginária e fica salva só neste aparelho.</p>
+  <div id="ct-out"></div>
+</section>
+</main>
+<p class="foot"><b style="color:var(--ink2)">Simulador de Investimentos · Brenda Marinello.</b> Simulação educativa com estimativas. Não é recomendação de investimento, e as premissas (valorização, dividendos, oscilação) são suposições editáveis, não promessas. Cotações atualizadas automaticamente em <span class="dd"></span>, com base no último fechamento; cada ativo mostra a data da sua cotação. Rendimentos de FIIs marcados com ≈ são estimativas. Antes de investir de verdade, vale conversar com um planejador certificado (CFP ou CEA).</p>
+
+<script id="dados" type="application/json">
+{"atualizado":"10/12/2026",
+"mercado":{"ibov":168112,"ibovVar":0.23,"sp500":7258.07,"spVar":0.01,"dolar":5.6867,"selic":13.75,"cdi":13.65},
+"acoes":[
+{"t":"ITUB4","n":"Itaú Unibanco PN","p":38.87,"v":-0.69,"ref":"09/12","dy":8,"g":6,"vol":24},
+{"t":"PETR4","n":"Petrobras PN","p":41.18,"v":1.45,"ref":"09/12","dy":10,"g":3,"vol":33},
+{"t":"PETR3","n":"Petrobras ON","p":46.56,"v":1.35,"ref":"09/12","dy":10,"g":3,"vol":33},
+{"t":"VALE3","n":"Vale ON","p":58.23,"v":-0.63,"ref":"09/12","dy":8,"g":4,"vol":30},
+{"t":"BBDC4","n":"Bradesco PN","p":14.13,"v":0.93,"ref":"09/12","dy":7,"g":5,"vol":28},
+{"t":"ITSA4","n":"Itaúsa PN","p":12.90,"v":-0.39,"ref":"09/12","dy":8,"g":6,"vol":22},
+{"t":"ABEV3","n":"Ambev ON","p":15.91,"v":-1.91,"ref":"09/12","dy":6,"g":4,"vol":22}],
+"fiis":[
+{"t":"MXRF11","n":"Maxi Renda · papel","p":8.99,"ref":"30/11","rend":0.095,"rendReal":true,"g":0,"vol":12},
+{"t":"HGLG11","n":"Pátria Log · logística","p":146.80,"ref":"27/11","rend":1.10,"g":1,"vol":14},
+{"t":"BTLG11","n":"BTG Logística","p":97.71,"ref":"27/11","rend":0.80,"g":1,"vol":14},
+{"t":"XPML11","n":"XP Malls · shoppings","p":89.93,"ref":"27/11","rend":0.92,"g":1,"vol":15},
+{"t":"KNCR11","n":"Kinea Rendimentos · papel","p":103.73,"ref":"27/11","rend":1.15,"g":0,"vol":8},
+{"t":"KNIP11","n":"Kinea Índices de Preços","p":88.68,"ref":"27/11","rend":0.85,"g":0,"vol":10}],
+"exterior":[
+{"t":"IVVB11","n":"S&P 500 na B3 (ETF)","moeda":"BRL","p":466.47,"ref":"09/12","un":"cotas","dy":0,"g":8,"vol":17,"info":"Uma cota acompanha o S&P 500 em reais: sobe e desce com as 500 maiores empresas dos EUA e também com o dólar."},
+{"t":"BOVA11","n":"Ibovespa (ETF)","moeda":"BRL","p":167.55,"ref":"04/12","un":"cotas","dy":0,"g":6,"vol":22,"info":"Uma cota acompanha o Ibovespa inteiro: em vez de escolher ações, você leva a bolsa brasileira toda."},
+{"t":"AAPL","n":"Apple","moeda":"USD","p":352.27,"v":-0.50,"ref":"09/12","un":"ações","frac":true,"dy":0.4,"g":8,"vol":26,"info":"Ação americana. No Brasil dá para comprar por BDR na B3 ou por conta em corretora no exterior."},
+{"t":"MSFT","n":"Microsoft","moeda":"USD","p":457.89,"v":-3.98,"ref":"09/12","un":"ações","frac":true,"dy":0.7,"g":8,"vol":26,"info":"Ação americana. No Brasil dá para comprar por BDR na B3 ou por conta em corretora no exterior."},
+{"t":"NVDA","n":"Nvidia","moeda":"USD","p":132.82,"v":2.28,"ref":"09/12","un":"ações","frac":true,"dy":0.5,"g":8,"vol":50,"info":"Ação americana bem volátil: caiu mais de 40% desde o recorde de outubro de 2026."},
+{"t":"BTC","n":"Bitcoin","moeda":"USD","p":48000,"ref":"09/12","un":"BTC","frac":true,"dy":0,"g":5,"vol":70,"info":"Criptomoeda sem lucro nem dividendo por trás: o preço depende só de quanto as pessoas aceitam pagar. Caiu cerca de 60% desde o pico."},
+{"t":"USD","n":"Dólar","moeda":"BRL","p":5.6867,"ref":"09/12","un":"dólares","frac":true,"dy":0,"g":3,"vol":14,"info":"Ter um pedaço em dólar protege quando o real se desvaloriza. Sem rendimento se ficar parado."},
+{"t":"OURO","n":"Ouro (grama)","moeda":"BRL","p":705.7,"ref":"09/12","un":"gramas","frac":true,"dy":0,"g":4,"vol":16,"info":"Reserva de valor clássica, costuma ir bem em crises. Não paga rendimento."}]}
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=1)=>(isFinite(v)?v:0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const brl=(v,d)=>{v=isFinite(v)?v:0;d=d??(Math.abs(v)<1000?2:0);return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:d,maximumFractionDigits:d})};
+const pct=(v,d=1)=>(v>0?'+':'')+nf(v,d)+'%';
+const short=v=>{const a=Math.abs(v);return a>=1e6?'R$ '+nf(v/1e6,a>=1e7?0:1)+' mi':a>=1e3?'R$ '+nf(v/1e3,0)+' mil':'R$ '+nf(v,0)};
+const cls=v=>v>0?'up':v<0?'dn':'';
+
+// ---------- dados de referência ----------
+const DATA=JSON.parse(document.getElementById('dados').textContent),MKT=DATA.mercado;
+const LISTS={acao:DATA.acoes,fii:DATA.fiis,ext:DATA.exterior};
+const BOX={acao:'ac',fii:'fi',ext:'ex'};
+const pR=a=>a.moeda==='USD'?a.p*MKT.dolar:a.p;
+const pTxt=a=>a.moeda==='USD'?'US$ '+nf(a.p,2):brl(a.p,2);
+const fq=(q,a)=>a.frac?nf(q,q<1?4:2):String(q);
+const PERF={conservador:{rf:70,fii:15,ac:15,l:'Conservador'},moderado:{rf:45,fii:25,ac:30,l:'Moderado'},arrojado:{rf:20,fii:30,ac:50,l:'Arrojado'}};
+
+// ---------- estado salvo ----------
+const KEY='simInvest.v1';let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+const def=(k,o)=>{S[k]={...o,...(S[k]||{})}};
+def('goal',{tipo:'valor',alvo:1000000,renda:10000,saque:6,perfil:'arrojado',p0:20000,ap:3000,anos:15,gasto:8000,resM:6,resAt:0,ipca:5,rf:12,fii:11,ac:14,vrf:1,vfii:13,vac:25});
+def('as',{v0:5000,ap:500,anos:10,reinv:true});
+def('rf',{v0:10000,ap:1000,anos:5,cdi:MKT.cdi,selic:MKT.selic,ipca:5,cdb:105,lci:92,ipcaR:7.5,pre:13.5,poup:7.8});
+def('dt',{cap:10000,tam:5000,cust:2,vol:'normal',vel:2,n:120,sl:1,sg:2});
+S.px=S.px||{};S.cart=S.cart||[];S.hist=S.hist||[];S.sel={acao:'ITUB4',fii:'MXRF11',ext:'IVVB11',...(S.sel||{})};
+if(S.pxDate!==DATA.atualizado){for(const t in S.px)delete S.px[t].p;S.rf.cdi=MKT.cdi;S.rf.selic=MKT.selic;S.pxDate=DATA.atualizado}
+for(const k of ['goal','as','rf'])if(!(S[k].anos>=1))S[k].anos=k==='goal'?15:k==='as'?10:5;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+// ---------- motor ----------
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+const qt=(a,p)=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(p*b.length))]};
+// r = valorização % a.a. (mediana ≈ r), vol % a.a., dy % a.a. pago todo mês
+function mc({p0,ap,anos,r,vol,dy=0,reinv=true,delay=0,n=1200}){
+  const R=rng(7),Y=Math.max(1,Math.round(anos)),M=Y*12,s=vol/100/Math.sqrt(12),m=Math.log(1+r/100)/12,dm=dy/100/12;
+  const yrs=Array.from({length:Y+1},()=>[]),fin=[],inc=[];
+  for(let k=0;k<n;k++){let V=p0,C=0;yrs[0].push(V);
+    for(let i=1;i<=M;i++){V*=Math.exp(m+s*gauss(R));const d=V*dm;if(reinv)V+=d;else C+=d;if(i>delay)V+=ap;if(i%12===0)yrs[i/12].push(V+C)}
+    fin.push(V+C);inc.push(V*dm)}
+  return{lo:yrs.map(a=>qt(a,.1)),mid:yrs.map(a=>qt(a,.5)),hi:yrs.map(a=>qt(a,.9)),fin,inc:qt(inc,.5),inv:p0+ap*Math.max(0,M-delay)};
+}
+// conta "sem sorte": juros compostos mensais
+function fv(p0,ap,anos,ra,delay=0){const i=Math.pow(1+ra/100,1/12)-1,M=Math.round(anos*12);let V=p0;const pts=[p0];for(let m=1;m<=M;m++){V=V*(1+i)+(m>delay?ap:0);if(m%12===0)pts.push(V)}return{V,pts}}
+
+// ---------- gráfico de leque ----------
+function fan(el,o){el._o=o;if(!el._ro){el._ro=new ResizeObserver(()=>drawFan(el));el._ro.observe(el)}drawFan(el)}
+function drawFan(el){const o=el._o,W=el.clientWidth,H=el.clientHeight;if(!W||!o)return;
+  const sm=W<520,L=sm?52:66,B=26,T=12,Rt=10,N=o.mid.length-1;
+  const vals=[...o.hi,...(o.ref?o.ref.pts:[]),o.goal||0,...(o.inv||[])];const ym=Math.max(...vals)*1.06||1;
+  const X=i=>L+(W-L-Rt)*i/N,Y=v=>T+(H-T-B)*(1-v/ym);
+  let g='';for(let k=0;k<=4;k++){const v=ym*k/4,y=Y(v);g+=`<line x1="${L}" x2="${W-Rt}" y1="${y}" y2="${y}" stroke="#E5E0D2"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" fill="#6C7165">${short(v)}</text>`}
+  const st=N>20?5:N>10?2:1;for(let i=0;i<=N;i+=st)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i===N?'end':'middle'}" font-size="12" fill="#6C7165">${i===0?'hoje':i+(sm?'':(i===1?' ano':' anos'))}</text>`;
+  const line=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+  const area=line(o.hi)+o.lo.map((v,i)=>'L'+X(i).toFixed(1)+' '+Y(v).toFixed(1)).reverse().join('')+'Z';
+  g+=`<path d="${area}" fill="#B9C6AE" opacity=".55"/>`;
+  if(o.inv)g+=`<path d="${line(o.inv)}" fill="none" stroke="#CDBB94" stroke-width="2" stroke-dasharray="5 4"/>`;
+  if(o.ref)g+=`<path d="${line(o.ref.pts)}" fill="none" stroke="#A57A2C" stroke-width="2"/>`;
+  if(o.goal&&o.goal<ym)g+=`<line x1="${L}" x2="${W-Rt}" y1="${Y(o.goal)}" y2="${Y(o.goal)}" stroke="#9A5444" stroke-dasharray="3 4"/><text x="${W-Rt}" y="${Y(o.goal)-6}" text-anchor="end" font-size="12" fill="#9A5444">meta</text>`;
+  g+=`<path d="${line(o.mid)}" fill="none" stroke="#3E4A30" stroke-width="2.6"/>`;
+  el.querySelector('svg').innerHTML=g}
+const legend=(ref)=>`<div class="leg"><span><i style="background:#3E4A30"></i>Cenário base</span><span><i style="background:#B9C6AE"></i>Entre pessimista e otimista</span><span><i style="background:#CDBB94"></i>Total que você colocou</span>${ref?`<span><i style="background:#A57A2C"></i>${ref}</span>`:''}</div>`;
+
+// ---------- campos ----------
+const fmtIn=v=>String(v??'').replace('.',',');
+const parseIn=r=>{r=String(r).replace(/\s|R\$|%/g,'');if(r.includes(','))r=r.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(r))r=r.replace(/\./g,'');return r===''||r==='-'?NaN:Number(r)};
+const F=(s,k,l,o={})=>`<label class="f"><span>${l}${o.zero?` <button type="button" class="zero" data-zs="${s}" data-zk="${k}">${o.zero}</button>`:''}</span><div class="in">${o.pre?`<i>${o.pre}</i>`:''}<input data-s="${s}" data-k="${k}" type="text" inputmode="decimal" autocomplete="off" value="${fmtIn(o.v??S[s][k])}">${o.suf?`<em>${o.suf}</em>`:''}</div></label>`;
+const SEL=(s,k,l,opts)=>`<label class="f"><span>${l}</span><div class="in"><select data-s="${s}" data-k="${k}">${opts.map(([v,t])=>`<option value="${v}"${String(S[s][k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></div></label>`;
+const CHK=(s,k,l)=>`<label class="chk"><input type="checkbox" data-s="${s}" data-k="${k}"${S[s][k]?' checked':''}>${l}</label>`;
+
+// ================= OBJETIVO =================
+function goalIn(){const g=S.goal;$('#goal-in').innerHTML=`
+  ${SEL('goal','tipo','Objetivo',[['valor','Chegar a um patrimônio (ficar rico)'],['renda','Viver de renda todo mês'],['curto','Objetivo de curto prazo (até 3 anos)']])}
+  <div id="g-alvo">${g.tipo==='renda'?F('goal','renda','Renda mensal desejada',{pre:'R$'}):F('goal','alvo','Valor da meta',{pre:'R$'})}</div>
+  ${SEL('goal','perfil','Seu perfil',[['conservador','Conservador'],['moderado','Moderado'],['arrojado','Arrojado']])}
+  <div class="g2">${F('goal','p0','Já tenho para investir',{pre:'R$',zero:'Não tenho'})}${F('goal','ap','Aporte por mês',{pre:'R$',zero:'Zero'})}</div>
+  ${F('goal','anos','Prazo',{suf:'anos',step:1})}
+  <h3 style="margin-top:6px">Reserva de emergência</h3>
+  <div class="g2">${F('goal','gasto','Gasto mensal',{pre:'R$',zero:'Não sei'})}${F('goal','resAt','Reserva que já tenho',{pre:'R$',zero:'Não tenho'})}</div>
+  ${SEL('goal','resM','Tamanho da reserva',[[6,'6 meses de gastos'],[9,'9 meses'],[12,'12 meses (bom para autônomos)']])}
+  <details><summary>Premissas da simulação</summary>
+   <p class="note" style="margin-top:0">Retorno esperado ao ano, já descontado o IR, e quanto cada classe costuma oscilar.</p>
+   <div class="g2">${F('goal','rf','Renda fixa',{suf:'% a.a.'})}${F('goal','vrf','Oscilação RF',{suf:'%'})}${F('goal','fii','FIIs',{suf:'% a.a.'})}${F('goal','vfii','Oscilação FIIs',{suf:'%'})}${F('goal','ac','Ações',{suf:'% a.a.'})}${F('goal','vac','Oscilação ações',{suf:'%'})}</div>
+   ${F('goal','ipca','Inflação (IPCA)',{suf:'% a.a.'})}${g.tipo==='renda'?F('goal','saque','Quanto tirar por ano do patrimônio',{suf:'%'}):''}
+  </details>`}
+function goalOut(){const g=S.goal,al=g.tipo==='curto'?PERF.conservador:PERF[g.perfil];
+  const alvo=g.tipo==='renda'?g.renda*12/(Math.max(.5,g.saque)/100):g.alvo;
+  const resAlvo=g.gasto*g.resM,falta=Math.max(0,resAlvo-g.resAt);
+  let p0=g.p0,delay=0;if(falta>0){if(p0>=falta)p0-=falta;else{delay=g.ap>0?Math.ceil((falta-p0)/g.ap):999;p0=0}}
+  const r=(al.rf*g.rf+al.fii*g.fii+al.ac*g.ac)/100,vol=(al.rf*g.vrf+al.fii*g.vfii+al.ac*g.vac)/100*.85;
+  const anos=Math.max(1,Math.round(g.anos)),res=mc({p0,ap:g.ap,anos,r,vol,delay});
+  const fin=res.mid[anos],prob=res.fin.filter(v=>v>=alvo).length/res.fin.length*100,real=fin/Math.pow(1+g.ipca/100,anos);
+  const i=Math.pow(1+r/100,1/12)-1,M=anos*12,n=Math.max(1,M-delay),apN=Math.max(0,(alvo-p0*Math.pow(1+i,M))*i/(Math.pow(1+i,n)-1));
+  let yHit=null;{let V=p0;for(let m=1;m<=720;m++){V=V*(1+i)+(m>delay?g.ap:0);if(V>=alvo){yHit=m/12;break}}}
+  const inv=Array.from({length:anos+1},(_,y)=>p0+g.ap*Math.max(0,y*12-delay));
+  const dyP=(al.fii*10+al.ac*7)/100,semReinv=fv(p0,g.ap,anos,Math.max(0,r-dyP),delay).V+0;
+  const apR=g.ap*al.rf/100,apF=g.ap*al.fii/100,apA=g.ap*al.ac/100;
+  $('#goal-out').innerHTML=`<div class="card">
+   <p style="margin:0;color:var(--ink2)">No cenário base, em ${anos} ${anos===1?'ano':'anos'} você teria</p>
+   <div class="big num">${brl(fin,0)}</div>
+   <p style="margin:6px 0 0">${g.p0<=0&&g.ap<=0?'Com R$ 0 hoje e R$ 0 por mês não há o que render. Veja abaixo quanto precisaria guardar por mês para chegar na meta. ':''}${fin>=alvo?`Bate a meta de <b class="num">${brl(alvo,0)}</b>.`:`A meta é <b class="num">${brl(alvo,0)}</b>.`} Chance de chegar lá no prazo: <b>${nf(prob,0)}%</b>.</p>
+   <div class="kpis">
+    <div class="kpi"><small>Você colocou</small><b class="num">${brl(res.inv,0)}</b></div>
+    <div class="kpi"><small>Pessimista · otimista</small><b class="num" style="white-space:normal">${short(res.lo[anos])} · ${short(res.hi[anos])}</b></div>
+    <div class="kpi"><small>Em dinheiro de hoje</small><b class="num">${brl(real,0)}</b></div>
+    <div class="kpi"><small>${yHit?'Meta alcançada em':'Meta'}</small><b class="num">${yHit?nf(yHit,1)+' anos':'mais de 60 anos'}</b></div>
+    <div class="kpi"><small>Aporte p/ bater no prazo</small><b class="num">${brl(apN,0)}/mês</b></div>
+   </div>
+   <div class="fig" id="g-fig"><svg role="img" aria-label="Evolução do patrimônio por ano"></svg></div>
+   ${legend()}
+   ${g.tipo==='renda'?`<p class="note">Para tirar ${brl(g.renda,0)} por mês tirando ${nf(g.saque,0)}% ao ano, o patrimônio precisa ser de ${brl(alvo,0)}.</p>`:''}
+  </div>
+  <div class="card" style="margin-top:16px">
+   <h3>Plano sugerido, passo a passo</h3>
+   <ol style="padding-left:20px;margin:0">
+    ${g.gasto<=0?`<li style="margin-bottom:12px"><b>Reserva de emergência primeiro.</b> Sem o gasto mensal, ela fica fora da conta. Para incluir, coloque mais ou menos quanto você gasta por mês; a reserva costuma ser de 6 a 12 meses desse valor, em algo que dá para sacar no mesmo dia, como Tesouro Selic ou CDB de liquidez diária.</li>`:`<li style="margin-bottom:12px"><b>Reserva de emergência primeiro.</b> Meta: <span class="num">${brl(resAlvo,0)}</span> (${g.resM} meses de gastos), em algo que dá para sacar no mesmo dia, como Tesouro Selic ou CDB de liquidez diária pagando 100% do CDI ou mais.
+     ${falta===0?' Sua reserva já está completa.':g.p0>=falta?` Use ${brl(falta,0)} do que você já tem para completar a reserva; o resto vai para os investimentos.`:` Faltam ${brl(falta,0)}: são cerca de ${delay} ${delay===1?'mês':'meses'} de aporte antes de começar a investir (a simulação já considera isso).`}</li>`}
+    <li style="margin-bottom:12px"><b>Divida os aportes pelo perfil ${al.l.toLowerCase()}.</b>${g.tipo==='curto'?' Para prazo curto, o mais comum é ficar quase todo em renda fixa, porque ações e FIIs podem estar em baixa justo quando você precisar do dinheiro.':''}
+     <div style="margin-top:8px">${[['Renda fixa',al.rf,apR],['Fundos imobiliários',al.fii,apF],['Ações',al.ac,apA]].map(([l,p,v])=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;margin:6px 0"><div><div style="display:flex;justify-content:space-between;font-size:14px"><span>${l}</span><span>${p}%</span></div><div class="bar"><i style="width:${p}%"></i></div></div><b class="num" style="text-align:right">${brl(v,0)}/mês</b></div>`).join('')}</div></li>
+    <li style="margin-bottom:12px"><b>Reinvista dividendos e rendimentos.</b> Se você gastasse os proventos em vez de reinvestir, o cenário base cairia para cerca de <span class="num">${brl(semReinv,0)}</span>.</li>
+    <li style="margin-bottom:12px"><b>Diversifique dentro de cada classe:</b> várias empresas de setores diferentes, FIIs de tijolo (logística, shoppings) e de papel, e na renda fixa um pouco de pós-fixado e de IPCA+.</li>
+    <li style="margin-bottom:12px"><b>Revise uma vez por ano</b> e rebalanceie: se ações subiram muito e passaram da fatia do perfil, os próximos aportes vão para o que ficou para trás.</li>
+    <li><b>Day trade só no treino.</b> Ele não entra no plano: é especulação de curtíssimo prazo, não acumulação. Use a aba <a href="#day-trade">Treino de day trade</a> para entender por quê.</li>
+   </ol>
+   ${g.perfil==='arrojado'&&g.tipo!=='curto'?`<div class="warn">Perfil arrojado aceita quedas fortes no caminho: num ano ruim, ações podem cair 30% ou mais. Nesta simulação, em 1 a cada 10 cenários você termina com ${brl(res.lo[anos],0)} ou menos. O arrojado é quem continua aportando nessas horas, sem vender no susto.</div>`:''}
+  </div>`;
+  setLive(`<span><small>Em ${anos} ${anos===1?'ano':'anos'}, cenário base</small><br><b class="num">${brl(fin,0)}</b></span><span style="text-align:right"><small>Chance de bater a meta</small><br><b>${nf(prob,0)}%</b></span>`);
+  fan($('#g-fig'),{lo:res.lo,mid:res.mid,hi:res.hi,goal:alvo,inv})}
+
+// ================= AÇÕES E FIIs =================
+const PRM=(a,kind)=>({...a,...(S.px[a.t]||{})});
+function listOut(kind){const L=LISTS[kind],sel=S.sel[kind];
+  $('#'+BOX[kind]+'-list').innerHTML=L.map(a0=>{const a=PRM(a0);return`<button class="chip" data-pick="${kind}" data-t="${esc(a.t)}" aria-pressed="${a.t===sel}"><b>${esc(a.t)}</b><small>${esc(a.n)}</small><span class="num">${pTxt(a)}</span> ${kind==='fii'?`<small class="num">${a.rendReal?'':'≈ '}${nf(a.rend/a.p*100,2)}% ao mês</small>`:a.v!=null?`<span class="num ${cls(a.v)}" style="font-size:13px">${pct(a.v,2)}</span>`:''}<small>cotação de ${esc(a.ref||DATA.atualizado)}</small></button>`}).join('')}
+function assetIn(kind){const L=LISTS[kind],t=S.sel[kind],a=PRM(L.find(x=>x.t===t)||L[0]);S.cur=S.cur||{};S.cur[kind]=a;S.pp=a;
+  const un=kind==='fii'?'cota':kind==='acao'?'ação':'unidade',own=S.px[a.t]&&S.px[a.t].p!=null;
+  $('#'+BOX[kind]+'-in').innerHTML=`<h3>${esc(a.t)} <small style="font-family:var(--sans);font-size:14px;color:var(--ink3);font-weight:400">${esc(a.n)}</small></h3>
+  ${a.info?`<p class="note" style="margin-top:0">${esc(a.info)}</p>`:''}
+  ${F('pp','p','Preço da '+un+(a.moeda==='USD'?' em dólar':''),{pre:a.moeda==='USD'?'US$':'R$',v:a.p})}
+  ${own?`<button class="btn sec" data-reset="${kind}" style="min-height:38px;padding:6px 14px;margin:-4px 0 12px">Voltar para a cotação de ${esc(a.ref||DATA.atualizado)}</button>`:''}
+  <div class="g2">${F('as','v0','Valor para comprar',{pre:'R$'})}${F('as','ap','Aporte por mês',{pre:'R$',zero:'Zero'})}</div>
+  ${F('as','anos','Prazo',{suf:'anos',step:1})}
+  ${kind==='fii'?F('pp','rend','Rendimento por cota no mês',{pre:'R$',v:a.rend}):F('pp','dy','Dividendos por ano (estimativa)',{suf:'%',v:a.dy})}
+  <div class="g2">${F('pp','g','Valorização por ano',{suf:'%',v:a.g})}${F('pp','vol','Oscilação por ano',{suf:'%',v:a.vol})}</div>
+  ${a.dy>0||kind==='fii'?CHK('as','reinv',kind==='fii'?'Reinvestir os rendimentos':'Reinvestir os dividendos'):''}
+  <p class="note">Valorização, dividendos e oscilação são suposições para a simulação, não previsões. Edite à vontade; mudanças ficam salvas para este ativo.${a.moeda==='USD'?' Em reais, a oscilação também inclui a variação do dólar.':''}</p>`}
+function assetOut(kind){const a=S.cur[kind],A=S.as,anos=Math.max(1,Math.round(A.anos)),P=pR(a);
+  const dy=kind==='fii'?a.rend*12/a.p*100:(a.dy||0),qty=a.frac?Math.floor(A.v0/P*1e4)/1e4:Math.floor(A.v0/P),pos=qty*P,sobra=A.v0-pos;
+  const un=kind==='fii'?(qty===1?'cota':'cotas'):kind==='acao'?(qty===1?'ação':'ações'):a.un;
+  const res=mc({p0:A.v0,ap:A.ap,anos,r:a.g,vol:a.vol,dy,reinv:A.reinv}),fin=res.mid[anos];
+  const ref=fv(A.v0,A.ap,anos,S.goal.rf);const inv=Array.from({length:anos+1},(_,y)=>A.v0+A.ap*y*12);
+  const mag=kind==='fii'&&a.rend>0?Math.ceil(a.p/a.rend):0,b=BOX[kind];
+  $('#'+b+'-out').innerHTML=`<div class="card">
+   <p style="margin:0;color:var(--ink2)">Com ${brl(A.v0,0)} você compra</p>
+   <div class="big num">${fq(qty,a)} ${esc(un)}</div>
+   <p style="margin:6px 0 0">a ${pTxt(a)} cada${a.moeda==='USD'?` (≈ ${brl(P,2)})`:''}, total ${brl(pos,2)}${a.frac?'':` (sobram ${brl(sobra,2)})`}.${kind==='fii'?` Isso rende cerca de <b class="num">${brl(qty*a.rend,2)} por mês</b>, isento de IR para pessoa física.`:dy>0?` Dividendos estimados: <b class="num">${brl(pos*dy/100,2)} por ano</b>.`:' Não paga dividendos: o ganho vem só da variação do preço.'}</p>
+   <h3 style="margin-top:16px">Se o preço variar</h3>
+   <div class="scroll"><table><thead><tr><th>Variação</th><th>Preço</th><th>Sua posição</th><th>Ganho ou perda</th></tr></thead><tbody>
+   ${(a.vol>=45?[-50,-30,-10,10,30,50]:[-30,-15,-5,5,15,30]).map(v=>`<tr><td class="${cls(v)}">${pct(v,0)}</td><td class="num">${a.moeda==='USD'?'US$ '+nf(a.p*(1+v/100),2):brl(a.p*(1+v/100),2)}</td><td class="num">${brl(pos*(1+v/100),2)}</td><td class="num ${cls(v)}">${brl(pos*v/100,2)}</td></tr>`).join('')}</tbody></table></div>
+   ${kind==='fii'&&mag?`<p class="note">Número mágico: com <b>${mag} cotas</b> (${brl(mag*a.p,0)}) o rendimento do mês compra uma cota nova sozinho.</p>`:''}
+  </div>
+  <div class="card" style="margin-top:16px">
+   <h3>Em ${anos} ${anos===1?'ano':'anos'}, aportando ${brl(A.ap,0)} por mês</h3>
+   <div class="kpis">
+    <div class="kpi"><small>Cenário base</small><b class="num">${brl(fin,0)}</b></div>
+    <div class="kpi"><small>Pessimista · otimista</small><b class="num" style="white-space:normal">${short(res.lo[anos])} · ${short(res.hi[anos])}</b></div>
+    <div class="kpi"><small>Você colocou</small><b class="num">${brl(res.inv,0)}</b></div>
+    ${dy>0?`<div class="kpi"><small>${kind==='fii'?'Rendimento':'Dividendos'} por mês no fim</small><b class="num">${brl(res.inc,0)}</b></div>`:''}
+    <div class="kpi"><small>Mesmo dinheiro em renda fixa</small><b class="num">${brl(ref.V,0)}</b></div>
+   </div>
+   <div class="fig" id="${kind}-fig"><svg role="img" aria-label="Projeção do investimento"></svg></div>
+   ${legend('Renda fixa a '+nf(S.goal.rf,1)+'% a.a.')}
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center"><button class="btn" data-add="${kind}"${qty<=0?' disabled':''}>Adicionar à carteira de teste</button><span class="note" id="${kind}-ok" style="margin:0" aria-live="polite"></span></div>
+  </div>`;
+  setLive(`<span><small>${esc(a.t)} · você compra</small><br><b class="num">${fq(qty,a)} ${esc(un)}</b></span><span style="text-align:right"><small>Em ${anos} ${anos===1?'ano':'anos'}</small><br><b class="num">${short(fin)}</b></span>`);
+  fan($('#'+kind+'-fig'),{lo:res.lo,mid:res.mid,hi:res.hi,inv,ref:{pts:ref.pts}})}
+
+// ================= RENDA FIXA =================
+function rfIn(){$('#rf-in').innerHTML=`<div class="g2">${F('rf','v0','Valor inicial',{pre:'R$',zero:'Não tenho'})}${F('rf','ap','Aporte por mês',{pre:'R$',zero:'Zero'})}</div>
+  ${F('rf','anos','Prazo',{suf:'anos',step:1})}
+  <h3 style="margin-top:6px">Taxas</h3>
+  <div class="g2">${F('rf','cdi','CDI',{suf:'% a.a.'})}${F('rf','selic','Selic',{suf:'% a.a.'})}${F('rf','cdb','CDB paga',{suf:'% do CDI'})}${F('rf','lci','LCI/LCA paga',{suf:'% do CDI'})}${F('rf','ipcaR','IPCA+ (juro real)',{suf:'% a.a.'})}${F('rf','ipca','IPCA esperado',{suf:'% a.a.'})}${F('rf','pre','Prefixado',{suf:'% a.a.'})}${F('rf','poup','Poupança',{suf:'% a.a.'})}</div>
+  <p class="note">CDI e Selic vêm da atualização diária. CDB, LCI, IPCA+ e prefixado variam por banco e por prazo: coloque a taxa da oferta que você viu.</p>`}
+function irRate(anos){const d=anos*365;return d<=180?22.5:d<=360?20:d<=720?17.5:15}
+function rfOut(){const R=S.rf,anos=Math.max(1,Math.round(R.anos)),ir=irRate(anos),inv=R.v0+R.ap*anos*12;
+  const P=[['Tesouro Selic',R.selic-.2,true],['CDB '+nf(R.cdb,R.cdb%1?1:0)+'% do CDI',R.cdi*R.cdb/100,true],['LCI/LCA '+nf(R.lci,R.lci%1?1:0)+'% do CDI',R.cdi*R.lci/100,false],['Tesouro IPCA+',((1+R.ipcaR/100)*(1+R.ipca/100)-1)*100-.2,true],['Prefixado',R.pre-.2,true],['Poupança',R.poup,false]]
+   .map(([n,t,tx])=>{const b=fv(R.v0,R.ap,anos,t).V,gan=b-inv,imp=tx?Math.max(0,gan)*ir/100:0,liq=b-imp;return{n,t,tx,b,imp,liq,real:liq/Math.pow(1+R.ipca/100,anos)}}).sort((x,y)=>y.liq-x.liq);
+  const mx=P[0].liq;
+  setLive(`<span><small>Melhor em ${anos} ${anos===1?'ano':'anos'}</small><br><b>${esc(P[0].n)}</b></span><span style="text-align:right"><small>Líquido</small><br><b class="num">${brl(P[0].liq,0)}</b></span>`);
+  $('#rf-out').innerHTML=`<div class="card"><p style="margin:0;color:var(--ink2)">Melhor resultado em ${anos} ${anos===1?'ano':'anos'}, já sem IR</p>
+   <div class="big num">${brl(P[0].liq,0)}</div><p style="margin:6px 0 14px">${esc(P[0].n)}, de ${brl(inv,0)} colocados. IR neste prazo: ${nf(ir,1)}% sobre o ganho.</p>
+   ${P.map((p,i)=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:10px;font-size:15px"><span>${esc(p.n)} <small style="color:var(--ink3)">${nf(p.t,2)}% a.a.${p.tx?'':' · isento'}</small></span><b class="num">${brl(p.liq,0)}</b></div><div class="bar" style="height:12px"><i style="width:${(p.liq/mx*100).toFixed(1)}%;background:${i===0?'var(--olive2)':'var(--sage)'}"></i></div></div>`).join('')}
+  </div>
+  <div class="card" style="margin-top:16px"><div class="scroll"><table><thead><tr><th>Produto</th><th>Bruto</th><th>IR</th><th>Líquido</th><th>Em dinheiro de hoje</th></tr></thead><tbody>
+   ${P.map(p=>`<tr><td>${esc(p.n)}</td><td class="num">${brl(p.b,0)}</td><td class="num">${p.tx?brl(p.imp,0):'isento'}</td><td class="num"><b>${brl(p.liq,0)}</b></td><td class="num">${brl(p.real,0)}</td></tr>`).join('')}</tbody></table></div>
+   <p class="note">IR regressivo: 22,5% até 6 meses, 20% até 1 ano, 17,5% até 2 anos e 15% depois. Com aportes mensais cada aporte tem seu próprio prazo; aqui o IR usa o prazo total (simplificação). Tesouro e prefixado descontam 0,2% a.a. de custódia. CDB, LCI e LCA têm garantia do FGC até R$ 250 mil por banco.</p></div>`}
+
+// ================= DAY TRADE =================
+let G=null,timer=null;
+function dtIn(){$('#dt-in').innerHTML=`<h3>Ajustes do treino</h3>
+  <div class="g2">${F('dt','cap','Capital fictício',{pre:'R$'})}${F('dt','tam','Valor por operação',{pre:'R$'})}</div>
+  <div class="g2">${F('dt','sl','Stop de perda',{suf:'%'})}${F('dt','sg','Stop de ganho',{suf:'%'})}</div>
+  ${F('dt','cust','Custo por operação',{pre:'R$'})}
+  <div class="g2">${SEL('dt','vol','Mercado',[['calmo','Calmo'],['normal','Normal'],['agitado','Agitado']])}${SEL('dt','vel','Velocidade',[[1,'Devagar'],[2,'Normal'],[4,'Rápida']])}</div>
+  ${SEL('dt','n','Duração do pregão',[[90,'60 candles'],[120,'90 candles'],[180,'150 candles']])}
+  <p class="note">Stop 0 desliga. Os ajustes valem a partir do próximo pregão.</p>
+  <div class="warn">Isto é um jogo com dinheiro de mentira. Na vida real, day trade paga 20% de IR sobre o lucro e é muito difícil de ganhar com consistência: um estudo da FGV (2019) com day traders de minicontrato de índice encontrou que 97% dos que insistiram por mais de 300 pregões perderam dinheiro.</div>`}
+function dtNew(){clearInterval(timer);timer=null;const p=S.dt,R=rng(Date.now()%2147483647),sig={calmo:.0012,normal:.0024,agitado:.0042}[p.vol]||.0024;
+  let x=40,dr=0;const k=[];for(let c=0;c<p.n;c++){const o=x;let h=x,l=x;for(let t=0;t<8;t++){if(R()<.04)dr=(R()-.5)*sig*.5;x*=Math.exp(dr+sig*gauss(R));h=Math.max(h,x);l=Math.min(l,x)}k.push({o,h,l,c:x})}
+  G={k,i:30,pos:0,entry:0,real:0,cust:0,ops:[],done:false,p:{...p}};dtOut()}
+const px=()=>G.k[G.i-1].c;
+function dtOpen(side){if(!G||G.done)return;if(G.pos){if(Math.sign(G.pos)!==side)dtClose(px(),'zerou');dtOut();return}
+  const q=Math.floor(G.p.tam/px());if(q<1)return;G.pos=side*q;G.entry=px();G.real-=G.p.cust;G.cust+=G.p.cust;dtOut()}
+function dtClose(price,why){if(!G.pos)return;const pnl=G.pos*(price-G.entry)-G.p.cust;G.real+=G.pos*(price-G.entry)-G.p.cust;G.cust+=G.p.cust;
+  G.ops.push({lado:G.pos>0?'Compra':'Venda',ent:G.entry,sai:price,pnl:pnl-G.p.cust,why});G.pos=0;G.entry=0}
+function dtStep(){if(!G||G.done)return;if(G.i>=G.k.length){dtEnd();return}const c=G.k[G.i];G.i++;
+  if(G.pos){const L=G.pos>0,sl=G.p.sl/100,sg=G.p.sg/100;const stopP=L?G.entry*(1-sl):G.entry*(1+sl),gainP=L?G.entry*(1+sg):G.entry*(1-sg);
+    if(sl>0&&(L?c.l<=stopP:c.h>=stopP))dtClose(stopP,'stop de perda');else if(sg>0&&(L?c.h>=gainP:c.l<=gainP))dtClose(gainP,'stop de ganho')}
+  if(G.i>=G.k.length)dtEnd();else dtOut()}
+function dtEnd(){if(G.pos)dtClose(px(),'fim do pregão');G.done=true;clearInterval(timer);timer=null;
+  const bh=(px()-G.k[29].c)/G.k[29].c*G.p.tam;G.bh=bh;S.hist.unshift({d:new Date().toLocaleDateString('pt-BR'),res:G.real,bh,ops:G.ops.length});S.hist=S.hist.slice(0,20);save();dtOut()}
+function dtPlay(){if(!G||G.done)dtNew();if(timer){clearInterval(timer);timer=null}else timer=setInterval(dtStep,1000/G.p.vel);dtOut()}
+function dtOut(){if(!G){$('#dt-out').innerHTML=`<div class="card"><h3>Pronta para treinar?</h3><p>Cada pregão sorteia um gráfico novo. Você vê o histórico, aperta Começar e decide entre comprar, vender ou ficar de fora.</p><button class="btn" data-dt="new">Começar pregão</button>${histHTML()}</div>`;return}
+  const p=px(),open=G.pos?G.pos*(p-G.entry):0,eq=G.p.cap+G.real+open,wins=G.ops.filter(o=>o.pnl>0).length;
+  $('#dt-out').innerHTML=`<div class="card">
+   <div class="dtstats">
+    <div class="kpi"><small>Preço</small><b class="num">${brl(p,2)}</b></div>
+    <div class="kpi"><small>Posição</small><b>${G.pos>0?'Comprado '+G.pos:G.pos<0?'Vendido '+(-G.pos):'Fora'}</b></div>
+    <div class="kpi"><small>Resultado aberto</small><b class="num ${cls(open)}">${brl(open,2)}</b></div>
+    <div class="kpi"><small>Resultado do dia</small><b class="num ${cls(G.real)}">${brl(G.real,2)}</b></div>
+    <div class="kpi"><small>Patrimônio fictício</small><b class="num">${brl(eq,2)}</b></div>
+   </div>
+   <div class="fig" id="dt-fig" style="min-height:320px"><svg role="img" aria-label="Gráfico de candles do ativo fictício"></svg></div>
+   <p class="note" style="margin-top:4px">Candle ${G.i-30} de ${G.k.length-30}${G.pos?` · entrada a ${brl(G.entry,2)}`:''}</p>
+   <div class="dtbar">
+    ${G.done?`<button class="btn" data-dt="new">Novo pregão</button>`:`<button class="btn sec" data-dt="play">${timer?'Pausar':'Começar'}</button><button class="btn sec" data-dt="step">Próximo candle</button>
+    <button class="btn" data-dt="buy">${G.pos<0?'Zerar venda':'Comprar'}</button><button class="btn red" data-dt="sell">${G.pos>0?'Zerar compra':'Vender'}</button><button class="btn sand" data-dt="flat"${G.pos?'':' disabled'}>Zerar</button>`}
+   </div>
+   ${G.done?`<div class="warn" style="background:var(--sagel);color:var(--ink)"><b>Fim do pregão.</b> Resultado: <b class="num ${cls(G.real)}">${brl(G.real,2)}</b> (${pct(G.real/G.p.cap*100,2)} do capital) em ${G.ops.length} ${G.ops.length===1?'operação':'operações'}, ${wins} com lucro. Custos pagos: ${brl(G.cust,2)}. Se tivesse só comprado no início e segurado até o fim: <b class="num ${cls(G.bh)}">${brl(G.bh,2)}</b>.</div>`:''}
+   ${G.ops.length?`<h3 style="margin-top:14px">Operações</h3><div class="ops scroll"><table><thead><tr><th>Lado</th><th>Entrada</th><th>Saída</th><th>Resultado</th><th>Motivo</th></tr></thead><tbody>${G.ops.slice().reverse().map(o=>`<tr><td>${o.lado}</td><td class="num">${brl(o.ent,2)}</td><td class="num">${brl(o.sai,2)}</td><td class="num ${cls(o.pnl)}">${brl(o.pnl,2)}</td><td>${o.why}</td></tr>`).join('')}</tbody></table></div>`:''}
+   ${histHTML()}
+  </div>`;drawK()}
+function histHTML(){if(!S.hist.length)return'';const n=S.hist.length,m=S.hist.reduce((a,h)=>a+h.res,0)/n,b=S.hist.reduce((a,h)=>a+h.bh,0)/n,w=S.hist.filter(h=>h.res>0).length;
+  return`<h3 style="margin-top:16px">Seus pregões</h3><p style="margin:0 0 6px">${n} ${n===1?'pregão':'pregões'}, ${w} no lucro. Média por pregão: <b class="num ${cls(m)}">${brl(m,2)}</b>; comprar e segurar daria em média <b class="num ${cls(b)}">${brl(b,2)}</b>.</p><button class="btn sec" data-dt="clear" style="min-height:40px;padding:8px 14px">Apagar histórico</button>`}
+function drawK(){const el=$('#dt-fig');if(!el)return;if(!el._ro){el._ro=new ResizeObserver(drawK);el._ro.observe(el)}const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const n=W<520?40:60,v=G.k.slice(Math.max(0,G.i-n),G.i);let hi=Math.max(...v.map(c=>c.h)),lo=Math.min(...v.map(c=>c.l));
+  const lv=[];if(G.pos){const L=G.pos>0;lv.push([G.entry,'#3E4A30','entrada']);if(G.p.sl>0)lv.push([L?G.entry*(1-G.p.sl/100):G.entry*(1+G.p.sl/100),'#9A5444','stop']);if(G.p.sg>0)lv.push([L?G.entry*(1+G.p.sg/100):G.entry*(1-G.p.sg/100),'#4D6A37','alvo'])}
+  lv.forEach(([y])=>{hi=Math.max(hi,y);lo=Math.min(lo,y)});const pad=(hi-lo)*.08||.1;hi+=pad;lo-=pad;
+  const Rm=58,cw=(W-Rm-8)/n,Y=y=>8+(H-16)*(hi-y)/(hi-lo);let g='';
+  for(let k=0;k<=4;k++){const y=lo+(hi-lo)*k/4;g+=`<line x1="0" x2="${W-Rm}" y1="${Y(y)}" y2="${Y(y)}" stroke="#EFEBE0"/><text x="${W-4}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="#6C7165">${nf(y,2)}</text>`}
+  v.forEach((c,i)=>{const x=4+i*cw+cw/2,up=c.c>=c.o,col=up?'#6E7F55':'#9A5444',top=Y(Math.max(c.o,c.c)),bh=Math.max(1,Math.abs(Y(c.o)-Y(c.c)));
+    g+=`<line x1="${x}" x2="${x}" y1="${Y(c.h)}" y2="${Y(c.l)}" stroke="${col}"/><rect x="${x-cw*.35}" y="${top}" width="${cw*.7}" height="${bh}" fill="${col}" rx="1"/>`});
+  lv.forEach(([y,c,l])=>{g+=`<line x1="0" x2="${W-Rm}" y1="${Y(y)}" y2="${Y(y)}" stroke="${c}" stroke-dasharray="4 4"/><text x="4" y="${Y(y)-4}" font-size="12" fill="${c}">${l}</text>`});
+  el.querySelector('svg').innerHTML=g}
+
+// ================= CARTEIRA =================
+function ctOut(){const C=S.cart;if(!C.length){$('#ct-out').innerHTML=`<div class="card"><h3>Sua carteira de teste está vazia</h3><p>Escolha uma ação ou um FII, faça a simulação e toque em "Adicionar à carteira de teste".</p><a class="btn" href="#acoes" style="display:inline-block;text-decoration:none">Ir para ações</a></div>`;return}
+  const tot=C.reduce((a,c)=>a+c.qty*c.p,0),renda=C.reduce((a,c)=>a+c.qty*c.p*c.dy/100/12,0),ac=C.filter(c=>c.k==='acao').reduce((a,c)=>a+c.qty*c.p,0),fi=C.filter(c=>c.k==='fii').reduce((a,c)=>a+c.qty*c.p,0);
+  $('#ct-out').innerHTML=`<div class="card"><div class="kpis" style="margin-top:0">
+   <div class="kpi"><small>Total da carteira</small><b class="num">${brl(tot,2)}</b></div>
+   <div class="kpi"><small>Renda estimada por mês</small><b class="num">${brl(renda,2)}</b></div>
+   <div class="kpi"><small>Ações · FIIs · outros</small><b class="num">${nf(ac/tot*100,0)}% · ${nf(fi/tot*100,0)}% · ${nf(100-(ac+fi)/tot*100,0)}%</b></div></div>
+   <div class="scroll"><table><thead><tr><th>Ativo</th><th>Quantidade</th><th>Preço</th><th>Total</th><th>Renda/mês</th><th></th></tr></thead><tbody>
+   ${C.map((c,i)=>`<tr><td><b>${esc(c.t)}</b> <small style="color:var(--ink3)">${c.k==='fii'?'FII':c.k==='acao'?'ação':'outros'}</small></td><td class="num">${nf(c.qty,c.qty%1?4:0)}</td><td class="num">${brl(c.p,2)}</td><td class="num">${brl(c.qty*c.p,2)}</td><td class="num">${brl(c.qty*c.p*c.dy/100/12,2)}</td><td><button class="btn sec" data-del="${i}" aria-label="Remover ${esc(c.t)}" style="min-height:36px;padding:6px 12px">Remover</button></td></tr>`).join('')}</tbody></table></div>
+   <p class="note">A renda usa o dividendo ou rendimento estimado no momento em que você adicionou. Esta carteira é só de teste e fica salva neste aparelho.</p></div>`}
+
+// ================= eventos e navegação =================
+let lastLive='';function setLive(h){const el=$('#live');if(!el)return;el.classList.toggle('on',!!h);if(h&&h!==lastLive){el.innerHTML=h;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}lastLive=h||''}
+const RND={goal:goalOut,as:()=>assetOut(curKind()),pp:()=>assetOut(curKind()),rf:rfOut,dt:()=>{}};
+const curKind=()=>location.hash==='#fiis'?'fii':location.hash==='#exterior'?'ext':'acao';
+document.addEventListener('input',e=>{const t=e.target,s=t.dataset.s,k=t.dataset.k;if(!s)return;
+  let v;if(t.type==='checkbox')v=t.checked;else if(t.tagName==='SELECT')v=isNaN(+t.value)?t.value:+t.value;else{v=parseIn(t.value);if(!isFinite(v))return;if(k==='anos'){v=Math.round(v);if(v<1)return}}
+  if(s==='pp'){const kind=curKind(),a=S.cur[kind];a[k]=v;S.px[a.t]={...(S.px[a.t]||{}),[k]:v};listOut(kind)}else S[s][k]=v;
+  save();if(s==='goal'&&k==='tipo'){goalIn()}RND[s]()});
+document.addEventListener('focusout',e=>{const t=e.target,s=t.dataset&&t.dataset.s,k=t.dataset&&t.dataset.k;if(!s||t.tagName!=='INPUT'||t.type==='checkbox')return;
+  const v=parseIn(t.value);
+  if(k==='anos'||s==='pp'||s==='dt'){if(!isFinite(v)||(k==='anos'&&v<1)){const src=s==='pp'?S.cur[curKind()]:S[s];t.value=fmtIn(src[k])}return}
+  if(!isFinite(v)){t.value='0';S[s][k]=0;save();RND[s]()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.zs){e.preventDefault();const s=b.dataset.zs,k=b.dataset.zk,inp=document.querySelector(`input[data-s="${s}"][data-k="${k}"]`);if(inp)inp.value='0';S[s][k]=0;save();RND[s]();return}
+  if(b.dataset.pick){const kind=b.dataset.pick;S.sel[kind]=b.dataset.t;save();listOut(kind);assetIn(kind);assetOut(kind)}
+  if(b.dataset.reset){const kind=b.dataset.reset,t=S.cur[kind].t;if(S.px[t])delete S.px[t].p;save();listOut(kind);assetIn(kind);assetOut(kind)}
+  if(b.dataset.add){const kind=b.dataset.add,a=S.cur[kind],P=pR(a),qty=a.frac?Math.floor(S.as.v0/P*1e4)/1e4:Math.floor(S.as.v0/P);if(qty<=0)return;
+    S.cart.push({k:kind,t:a.t,qty,p:P,dy:kind==='fii'?a.rend*12/a.p*100:(a.dy||0)});save();$('#'+kind+'-ok').textContent=`${fq(qty,a)} de ${a.t} na carteira de teste.`}
+  if(b.dataset.del){S.cart.splice(+b.dataset.del,1);save();ctOut()}
+  const d=b.dataset.dt;if(d){if(d==='new')dtNew();if(d==='play')dtPlay();if(d==='step')dtStep();if(d==='buy')dtOpen(1);if(d==='sell')dtOpen(-1);if(d==='flat'){dtClose(px(),'zerou');dtOut()}if(d==='clear'){S.hist=[];save();dtOut()}}});
+function route(){const h=(location.hash||'#objetivo').slice(1),ok=['objetivo','acoes','fiis','exterior','renda-fixa','day-trade','carteira'].includes(h)?h:'objetivo';
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+ok));
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(ok==='objetivo')goalOut();if(ok==='acoes'){listOut('acao');assetIn('acao');assetOut('acao')}if(ok==='fiis'){listOut('fii');assetIn('fii');assetOut('fii')}if(ok==='exterior'){listOut('ext');assetIn('ext');assetOut('ext')}
+  if(ok==='renda-fixa')rfOut();if(ok==='day-trade')dtOut();if(ok==='carteira')ctOut();if(ok==='day-trade'||ok==='carteira')setLive('')}
+document.querySelectorAll('.dd').forEach(e=>e.textContent=DATA.atualizado);
+$('#mk').innerHTML=[['Ibovespa',nf(MKT.ibov,0)+' pts',MKT.ibovVar],['S&P 500',nf(MKT.sp500,0)+' pts',MKT.spVar],['Dólar','R$ '+nf(MKT.dolar,2)],['Selic',nf(MKT.selic,2)+'%'],['CDI',nf(MKT.cdi,2)+'%']].map(([l,v,c])=>`<span>${l}<b class="num">${v}${c!=null?` <small style="font-weight:500;color:${c>=0?'#C9D8B5':'#F0B9A8'}">${pct(c,2)}</small>`:''}</b></span>`).join('');
+goalIn();rfIn();dtIn();window.addEventListener('hashchange',route);route();
+window.__sim={mc,fv,irRate,S,get G(){return G},dtNew,dtStep,dtOpen,dtClose:(w)=>{dtClose(px(),w)},px};
+}
+</script>
+</body>
+</html>
